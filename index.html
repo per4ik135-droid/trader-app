@@ -30,7 +30,7 @@ svg{width:100%;display:block;margin:8px 0}
 </style></head><body><div class="w">
 <div class="hd"><h1>AI TRADER</h1><span class="pill" id="st">● з’єднання…</span></div>
 <div class="ps" id="sy"></div>
-<div class="cd"><div class="l">Сигнал стратегії</div><div class="sig wt" id="sg">…</div><div class="t" id="sgt" style="text-align:center"></div></div>
+<div class="cd"><div class="l">Стан індикаторів</div><div class="sig wt" id="sg">…</div><div class="t" id="sgt" style="text-align:center"></div></div>
 <div class="cd"><div class="l" id="pa"></div><div class="pr" id="pr">—</div><div style="font-weight:700" id="chg"></div>
 <svg viewBox="0 0 340 190" id="ch"></svg><div class="ps" id="tf" style="margin:0"></div></div>
 <div class="cd"><div class="l">RSI</div><div class="bar"><div class="k" id="kn"></div></div><b id="rv"></b> <span class="l" id="rt"></span></div>
@@ -81,7 +81,7 @@ $("ch").innerHTML=g;
 let cr=null;for(let i=n-4;i<=n-2;i++){if(F[i-1]<=S[i-1]&&F[i]>S[i])cr={b:1};if(F[i-1]>=S[i-1]&&F[i]<S[i])cr={b:0}}
 const gap=(F[n-2]/S[n-2]-1)*100;let ga=0,ls=0;for(let i=n-15;i<=n-2;i++){const d=C[i]-C[i-1];d>0?ga+=d:ls-=d}
 const rsi=100-100/(1+ga/(ls||1)),zone=rsi>=70?"перекуплено":rsi<=30?"перепродано":"нейтрально";
-const sg=$("sg");sg.className="sig "+(cr?(cr.b?"up":"dn"):"wt");sg.textContent=cr?(cr.b?"КУПІВЛЯ":"ПРОДАЖ"):"ЧЕКАЄМО";
+const sg=$("sg");sg.className="sig "+(cr?(cr.b?"up":"dn"):"wt");sg.textContent=cr?(cr.b?"ПЕРЕТИН ВГОРУ":"ПЕРЕТИН ВНИЗ"):"БЕЗ ПЕРЕТИНУ";
 $("sgt").textContent="SMA9 "+(gap>=0?"вище":"нижче")+" SMA21 на "+Math.abs(gap).toFixed(2)+"%. Сигнал з’являється на перетині середніх.";
 $("kn").style.left=rsi+"%";$("rv").textContent=rsi.toFixed(1);$("rt").textContent=zone;
 const R=C.slice(-60).map((v,i,a)=>i?v/a[i-1]-1:0).slice(1),mu=R.reduce((a,b)=>a+b)/R.length,vol=Math.sqrt(R.reduce((a,b)=>a+(b-mu)**2,0)/R.length)*100;

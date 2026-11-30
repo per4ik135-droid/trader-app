@@ -9,46 +9,86 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 24px;background-image:radial-gradient(circle at 10% -10%,#ff2bd633,transparent 45%),radial-gradient(circle at 100% 0,#22e5ff33,transparent 40%)}
 .w{max-width:480px;margin:0 auto}
 h1{margin:0;font-size:20px;letter-spacing:.14em;color:var(--c1);text-shadow:0 0 14px var(--c1)}
-.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.pill{font-size:11px;padding:4px 10px;border-radius:99px;border:1px solid var(--up);color:var(--up);box-shadow:0 0 10px var(--up)}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.pill{font-size:11px;padding:4px 10px;border-radius:99px;border:1px solid var(--c3);color:var(--c3)}
+.pill.up{border-color:var(--up);color:var(--up);box-shadow:0 0 10px var(--up)}.pill.dn{border-color:var(--dn);color:var(--dn)}
+.ps{display:flex;gap:8px;margin-bottom:12px}
+.ps button{flex:1;padding:9px 0;border-radius:12px;border:1px solid #22e5ff55;background:transparent;color:var(--mu);font-weight:700}
+.ps button.on{color:var(--c1);border-color:var(--c1);box-shadow:0 0 12px #22e5ff80;background:#22e5ff14}
 .cd{background:var(--cd);border:1px solid #22e5ff55;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 0 18px #22e5ff30}
 .l{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-.pr{font-size:38px;font-weight:800}
-.up{color:var(--up);text-shadow:0 0 10px var(--up)}.dn{color:var(--dn)}
+.pr{font-size:38px;font-weight:800;transition:color .4s,text-shadow .4s}
+.pr.up,.up{color:var(--up);text-shadow:0 0 10px var(--up)}.pr.dn,.dn{color:var(--dn);text-shadow:0 0 10px var(--dn)}
 .sig{font-size:30px;font-weight:800;letter-spacing:.08em;margin:8px 0;padding:14px;border-radius:16px;border:1px solid currentColor;text-align:center}
 .sig.up{box-shadow:0 0 22px var(--up)}.sig.dn{box-shadow:0 0 22px var(--dn)}.sig.wt{color:var(--c3);box-shadow:0 0 16px var(--c3)}
-svg{width:100%;display:block;margin-top:8px}.p{filter:drop-shadow(0 0 4px var(--c1))}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+svg{width:100%;display:block;margin:8px 0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .s{border-radius:14px;padding:12px;background:#ff2bd614;border:1px solid #ff2bd64d}.s b{display:block;font-size:17px;margin-top:2px}
 .bar{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--up),var(--c3),var(--dn));position:relative;margin:14px 0 6px;box-shadow:0 0 10px var(--c3)}
-.k{position:absolute;top:-5px;width:20px;height:20px;border-radius:50%;background:var(--tx);border:3px solid var(--c1);transform:translateX(-50%)}
-.n{font-size:12px;color:var(--mu);text-align:center}
-</style></head><body><div class="w" id="a"></div>
+.k{position:absolute;top:-5px;width:20px;height:20px;border-radius:50%;background:var(--tx);border:3px solid var(--c1);transform:translateX(-50%);transition:left .4s}
+.n{font-size:12px;color:var(--mu);text-align:center}.t{font-size:13px;color:var(--mu)}
+</style></head><body><div class="w">
+<div class="hd"><h1>AI TRADER</h1><span class="pill" id="st">● з’єднання…</span></div>
+<div class="ps" id="sy"></div>
+<div class="cd"><div class="l">Сигнал стратегії</div><div class="sig wt" id="sg">…</div><div class="t" id="sgt" style="text-align:center"></div></div>
+<div class="cd"><div class="l" id="pa"></div><div class="pr" id="pr">—</div><div style="font-weight:700" id="chg"></div>
+<svg viewBox="0 0 340 190" id="ch"></svg><div class="ps" id="tf" style="margin:0"></div></div>
+<div class="cd"><div class="l">RSI</div><div class="bar"><div class="k" id="kn"></div></div><b id="rv"></b> <span class="l" id="rt"></span></div>
+<div class="g"><div class="s"><span class="l">Максимум 24г</span><b id="hi">—</b></div><div class="s"><span class="l">Мінімум 24г</span><b id="lo">—</b></div>
+<div class="s"><span class="l">Тренд</span><b id="tr">—</b></div><div class="s"><span class="l">Волатильність</span><b id="vo">—</b></div></div>
+<div class="cd"><div class="l">Аналітика</div><div class="t" id="an" style="margin-top:6px"></div></div>
+<div class="cd" id="bt" style="display:none"><div class="l">Бот (testnet)</div><b id="btv"></b></div>
+<p class="n" id="upd"></p>
+<p class="n">Живі ціни ринку Binance. Це індикатори, а не прогноз ціни і не гарантія прибутку.</p>
+</div>
 <script>
 const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}
-const q=new URLSearchParams(location.search),a=document.getElementById("a");
-const P=(q.get("c")||"").split(",").map(Number).filter(x=>x>0),N=P.length;
-const hd='<div class="hd"><h1>AI TRADER</h1><span class="pill">● '+(q.get("dry")=="0"?"TESTNET":"ТЕСТ")+'</span></div>';
-if(N<25){a.innerHTML=hd+'<div class="cd">Немає даних. Відкрий додаток кнопкою «🚀 Відкрити додаток» у боті.</div>'}
-else{
-const sma=(x,n)=>x.map((_,i)=>i<n-1?null:x.slice(i-n+1,i+1).reduce((u,v)=>u+v)/n);
-const F=sma(P,9),S=sma(P,21),mn=Math.min(...P)-20,mx=Math.max(...P)+20,X=i=>i/(N-1)*340,Y=v=>150-(v-mn)/(mx-mn)*140;
-const d=x=>x.map((v,i)=>v==null?"":(x.slice(0,i).some(z=>z!=null)?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("");
-const f=v=>v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g," ");
-const mk=(q.get("t")||"").split(",").filter(Boolean).map(s=>({i:+s.slice(0,-1),b:s.slice(-1)=="b"}));
-let cr=null;for(let i=22;i<N;i++){if(F[i-1]<=S[i-1]&&F[i]>S[i])cr={i,b:1};if(F[i-1]>=S[i-1]&&F[i]<S[i])cr={i,b:0}}
-const rec=cr&&cr.i>=N-3?cr:null,gap=(F[N-1]/S[N-1]-1)*100;
-let gn=0,ls=0;for(let i=N-14;i<N;i++){const c=P[i]-P[i-1];c>0?gn+=c:ls-=c}
-const rsi=100-100/(1+gn/(ls||1)),pct=(P[N-1]/P[0]-1)*100;
-let g='<path d="'+d(S)+'" fill="none" stroke="#ffd166" stroke-width="1.5"/><path d="'+d(F)+'" fill="none" stroke="#ff2bd6" stroke-width="1.5"/><path class="p" d="'+d(P)+'" fill="none" stroke="#22e5ff" stroke-width="2.5"/>';
-mk.forEach(m=>g+='<circle cx="'+X(m.i)+'" cy="'+Y(P[m.i])+'" r="6" fill="'+(m.b?"#39ff88":"#ff4d6d")+'"/>');
-const sc=rec?(rec.b?"up":"dn"):"wt",st=rec?(rec.b?"КУПІВЛЯ":"ПРОДАЖ"):"ЧЕКАЄМО";
-a.innerHTML=hd+
-'<div class="cd"><div class="l">Сигнал стратегії</div><div class="sig '+sc+'">'+st+'</div><div class="n" style="font-size:13px">SMA9 '+(gap>=0?"вище":"нижче")+' SMA21 на '+Math.abs(gap).toFixed(2)+'%, RSI '+rsi.toFixed(0)+'. Сигнал з’являється лише на перетині середніх.</div></div>'+
-'<div class="cd"><div class="l">BTC/USDT · 15m</div><div class="pr">'+f(P[N-1])+'</div><div class="'+(pct>=0?"up":"dn")+'" style="font-weight:700">'+(pct>=0?"▲ +":"▼ ")+pct.toFixed(2)+'% за період</div><svg viewBox="0 0 340 160">'+g+'</svg></div>'+
-'<div class="cd"><div class="l">RSI</div><div class="bar"><div class="k" style="left:'+rsi+'%"></div></div><b>'+rsi.toFixed(1)+'</b> <span class="l">'+(rsi>=70?"перекуплено":rsi<=30?"перепродано":"нейтрально")+'</span></div>'+
-'<div class="g"><div class="s"><span class="l">Максимум</span><b>'+f(Math.max(...P))+'</b></div><div class="s"><span class="l">Мінімум</span><b>'+f(Math.min(...P))+'</b></div>'+
-'<div class="s"><span class="l">Тренд</span><b>'+(gap>=0?"▲ Висхідний":"▼ Низхідний")+'</b></div><div class="s"><span class="l">Позиція</span><b>'+(q.get("pos")=="1"?"відкрита":"немає")+'</b></div>'+
-'<div class="s"><span class="l">Угод закрито</span><b>'+(q.get("n")||0)+' (у плюс '+(q.get("w")||0)+')</b></div><div class="s"><span class="l">Сумарно</span><b>'+(q.get("tot")||"0.00")+'%</b></div></div>'+
-'<p class="n">'+(q.get("pz")=="1"?"⏸ Бот на паузі. ":"")+'Це стан стратегії, а не прогноз ціни і не гарантія прибутку.</p>'}
+const $=id=>document.getElementById(id),q=new URLSearchParams(location.search);
+const H=[{r:"https://data-api.binance.vision",w:"wss://data-stream.binance.vision"},{r:"https://api.binance.com",w:"wss://stream.binance.com:9443"}];
+const SY=["BTC","ETH","SOL","BNB"],TF=["1m","5m","15m","1h"];
+let sym="BTC",tf="15m",hi=0,K=[],T={},ws=null,sid=0,lp=0;
+const f=v=>Number(v).toFixed(v<1?4:2).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const setSt=(t,c)=>{$("st").textContent="● "+t;$("st").className="pill "+c};
+function pills(){$("sy").innerHTML=SY.map(s=>`<button class="${s==sym?"on":""}" data-s="${s}">${s}</button>`).join("");
+$("tf").innerHTML=TF.map(s=>`<button class="${s==tf?"on":""}" data-t="${s}">${s}</button>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.s)sym=b.dataset.s;else if(b.dataset.t)tf=b.dataset.t;else return;pills();start()});
+async function start(){
+const my=++sid;if(ws){ws.onclose=null;ws.close()}setSt("з’єднання…","wt");K=[];T={};lp=0;
+for(let h=0;h<H.length;h++){hi=h;try{const r=await fetch(H[h].r+"/api/v3/klines?symbol="+sym+"USDT&interval="+tf+"&limit=120");if(!r.ok)throw 0;const a=await r.json();if(my!=sid)return;
+K=a.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}));break}catch(e){}}
+if(!K.length){setSt("немає зв’язку з біржею","dn");return}
+draw();connect(my)}
+function connect(my){
+const p=sym.toLowerCase()+"usdt";ws=new WebSocket(H[hi].w+"/stream?streams="+p+"@kline_"+tf+"/"+p+"@ticker");
+ws.onopen=()=>setSt("LIVE","up");
+ws.onmessage=m=>{const d=JSON.parse(m.data).data;if(!d)return;
+if(d.e=="kline"){const k=d.k,c={t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c},L=K[K.length-1];if(L&&L.t==c.t)K[K.length-1]=c;else{K.push(c);if(K.length>130)K.shift()}}
+else if(d.e=="24hrTicker"){T={p:+d.c,ch:+d.P,h:+d.h,l:+d.l}}
+draw()};
+ws.onclose=()=>{if(my==sid){setSt("перепідключення…","wt");setTimeout(()=>{if(my==sid)connect(my)},3000)}}}
+const sma=(x,m)=>x.map((_,i)=>i<m-1?null:x.slice(i-m+1,i+1).reduce((a,b)=>a+b)/m);
+function draw(){
+const n=K.length;if(n<30)return;const C=K.map(k=>k.c),px=T.p||C[n-1];
+const pe=$("pr");pe.textContent=f(px);if(lp&&px!=lp){pe.className="pr "+(px>lp?"up":"dn");clearTimeout(pe._t);pe._t=setTimeout(()=>pe.className="pr",500)}lp=px;
+$("pa").textContent=sym+"/USDT · "+tf;
+const F=sma(C,9),S=sma(C,21),m=Math.min(60,n),V=K.slice(-m),o=n-m,w=340/m;
+const mn=Math.min(...V.map(k=>k.l)),mx=Math.max(...V.map(k=>k.h)),Y=v=>180-(v-mn)/((mx-mn)||1)*170;
+let g="";V.forEach((k,j)=>{const x=j*w+w/2,col=k.c>=k.o?"#39ff88":"#ff4d6d";
+g+=`<line x1="${x}" x2="${x}" y1="${Y(k.h)}" y2="${Y(k.l)}" stroke="${col}"/><rect x="${x-w*.32}" y="${Y(Math.max(k.o,k.c))}" width="${w*.64}" height="${Math.max(1,Math.abs(Y(k.o)-Y(k.c)))}" fill="${col}"/>`});
+const path=A=>A.slice(o).map((v,j)=>v==null?"":(j==0||A[o+j-1]==null?"M":"L")+(j*w+w/2).toFixed(1)+" "+Y(v).toFixed(1)).join("");
+g+=`<path d="${path(S)}" fill="none" stroke="#ffd166" stroke-width="1.5"/><path d="${path(F)}" fill="none" stroke="#ff2bd6" stroke-width="1.5"/>`;
+$("ch").innerHTML=g;
+let cr=null;for(let i=n-4;i<=n-2;i++){if(F[i-1]<=S[i-1]&&F[i]>S[i])cr={b:1};if(F[i-1]>=S[i-1]&&F[i]<S[i])cr={b:0}}
+const gap=(F[n-2]/S[n-2]-1)*100;let ga=0,ls=0;for(let i=n-15;i<=n-2;i++){const d=C[i]-C[i-1];d>0?ga+=d:ls-=d}
+const rsi=100-100/(1+ga/(ls||1)),zone=rsi>=70?"перекуплено":rsi<=30?"перепродано":"нейтрально";
+const sg=$("sg");sg.className="sig "+(cr?(cr.b?"up":"dn"):"wt");sg.textContent=cr?(cr.b?"КУПІВЛЯ":"ПРОДАЖ"):"ЧЕКАЄМО";
+$("sgt").textContent="SMA9 "+(gap>=0?"вище":"нижче")+" SMA21 на "+Math.abs(gap).toFixed(2)+"%. Сигнал з’являється на перетині середніх.";
+$("kn").style.left=rsi+"%";$("rv").textContent=rsi.toFixed(1);$("rt").textContent=zone;
+const R=C.slice(-60).map((v,i,a)=>i?v/a[i-1]-1:0).slice(1),mu=R.reduce((a,b)=>a+b)/R.length,vol=Math.sqrt(R.reduce((a,b)=>a+(b-mu)**2,0)/R.length)*100;
+$("tr").textContent=gap>=0?"▲ Висхідний":"▼ Низхідний";$("vo").textContent=vol.toFixed(2)+"% / свічка";
+if(T.p!=null){$("hi").textContent=f(T.h);$("lo").textContent=f(T.l);const c=$("chg");c.textContent=(T.ch>=0?"▲ +":"▼ ")+T.ch.toFixed(2)+"% за 24 год";c.className=T.ch>=0?"up":"dn";
+$("an").textContent="Тренд "+(gap>=0?"висхідний":"низхідний")+" (різниця середніх "+gap.toFixed(2)+"%). RSI "+rsi.toFixed(0)+" — "+zone+". Ціна в діапазоні доби: "+Math.round((px-T.l)/((T.h-T.l)||1)*100)+"% (0% — мінімум, 100% — максимум). Коливання: "+vol.toFixed(2)+"% за свічку."}
+$("upd").textContent="оновлено "+new Date().toLocaleTimeString("uk-UA");
+if(q.get("n")!=null){$("bt").style.display="block";$("btv").textContent="Угод закрито: "+q.get("n")+", у плюс: "+(q.get("w")||0)+", сумарно: "+(q.get("tot")||"0.00")+"%"}}
+pills();start();
 </script></body></html>

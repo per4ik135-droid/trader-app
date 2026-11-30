@@ -9,7 +9,7 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 24px;background-image:radial-gradient(circle at 10% -10%,#ff2bd633,transparent 45%),radial-gradient(circle at 100% 0,#22e5ff33,transparent 40%)}
 .w{max-width:480px;margin:0 auto}
 h1{margin:0;font-size:20px;letter-spacing:.14em;color:var(--c1);text-shadow:0 0 14px var(--c1)}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .pill{font-size:11px;padding:4px 10px;border-radius:99px;border:1px solid var(--up);color:var(--up);box-shadow:0 0 10px var(--up)}
 .cd{background:var(--cd);border:1px solid #22e5ff55;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 0 18px #22e5ff30}
 .l{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
@@ -28,8 +28,8 @@ svg{width:100%;display:block;margin-top:8px}.p{filter:drop-shadow(0 0 4px var(--
 const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}
 const q=new URLSearchParams(location.search),a=document.getElementById("a");
 const P=(q.get("c")||"").split(",").map(Number).filter(x=>x>0),N=P.length;
-const top='<div class="top"><h1>AI TRADER</h1><span class="pill">● '+(q.get("dry")=="0"?"TESTNET":"ТЕСТ")+'</span></div>';
-if(N<25){a.innerHTML=top+'<div class="cd">Немає даних. Відкрий додаток кнопкою «🚀 Відкрити додаток» у боті.</div>'}
+const hd='<div class="hd"><h1>AI TRADER</h1><span class="pill">● '+(q.get("dry")=="0"?"TESTNET":"ТЕСТ")+'</span></div>';
+if(N<25){a.innerHTML=hd+'<div class="cd">Немає даних. Відкрий додаток кнопкою «🚀 Відкрити додаток» у боті.</div>'}
 else{
 const sma=(x,n)=>x.map((_,i)=>i<n-1?null:x.slice(i-n+1,i+1).reduce((u,v)=>u+v)/n);
 const F=sma(P,9),S=sma(P,21),mn=Math.min(...P)-20,mx=Math.max(...P)+20,X=i=>i/(N-1)*340,Y=v=>150-(v-mn)/(mx-mn)*140;
@@ -43,7 +43,7 @@ const rsi=100-100/(1+gn/(ls||1)),pct=(P[N-1]/P[0]-1)*100;
 let g='<path d="'+d(S)+'" fill="none" stroke="#ffd166" stroke-width="1.5"/><path d="'+d(F)+'" fill="none" stroke="#ff2bd6" stroke-width="1.5"/><path class="p" d="'+d(P)+'" fill="none" stroke="#22e5ff" stroke-width="2.5"/>';
 mk.forEach(m=>g+='<circle cx="'+X(m.i)+'" cy="'+Y(P[m.i])+'" r="6" fill="'+(m.b?"#39ff88":"#ff4d6d")+'"/>');
 const sc=rec?(rec.b?"up":"dn"):"wt",st=rec?(rec.b?"КУПІВЛЯ":"ПРОДАЖ"):"ЧЕКАЄМО";
-a.innerHTML=top+
+a.innerHTML=hd+
 '<div class="cd"><div class="l">Сигнал стратегії</div><div class="sig '+sc+'">'+st+'</div><div class="n" style="font-size:13px">SMA9 '+(gap>=0?"вище":"нижче")+' SMA21 на '+Math.abs(gap).toFixed(2)+'%, RSI '+rsi.toFixed(0)+'. Сигнал з’являється лише на перетині середніх.</div></div>'+
 '<div class="cd"><div class="l">BTC/USDT · 15m</div><div class="pr">'+f(P[N-1])+'</div><div class="'+(pct>=0?"up":"dn")+'" style="font-weight:700">'+(pct>=0?"▲ +":"▼ ")+pct.toFixed(2)+'% за період</div><svg viewBox="0 0 340 160">'+g+'</svg></div>'+
 '<div class="cd"><div class="l">RSI</div><div class="bar"><div class="k" style="left:'+rsi+'%"></div></div><b>'+rsi.toFixed(1)+'</b> <span class="l">'+(rsi>=70?"перекуплено":rsi<=30?"перепродано":"нейтрально")+'</span></div>'+
